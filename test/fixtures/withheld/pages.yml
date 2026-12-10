@@ -1,0 +1,41 @@
+<%
+  # Lays each line's words out left to right: 0.01 wide per character, lines 0.03 apart.
+  layout = lambda do |lines|
+    lines.each_with_index.flat_map do |line, index|
+      x = 0.1
+      line.split.map do |text|
+        word = { text:, line: index, x: x.round(4), y: (0.1 + (index * 0.03)).round(4), width: (text.length * 0.01).round(4), height: 0.015 }
+        x += (text.length + 1) * 0.01
+        word
+      end
+    end
+  end
+%>
+settlement_first:
+  document: settlement
+  number: 1
+  width: 612
+  height: 792
+  words: <%= layout.call([
+    "This agreement is between Acme Conglomerated Enterprises and Marguerite",
+    "Okonkwo-Hallström, whose Social Security number is 512-44-9087.",
+    "Ann signed the Annual report. MARGUERITE OKONKWO-HALLSTRÖM agreed.",
+    "The ﬁnal amount is $184,250.00 (paid)."
+  ]).to_json %>
+
+settlement_second:
+  document: settlement
+  number: 2
+  width: 792
+  height: 612
+  words: <%= layout.call([
+    "Exhibit A",
+    "Marguerite Okonkwo-Hallström lives at 1187 Larkspur Canyon Road."
+  ]).to_json %>
+
+lease_first:
+  document: lease
+  number: 1
+  width: 612
+  height: 792
+  words: <%= layout.call([ "Lease for 1187 Larkspur Canyon Road.", "Very very very truly yours." ]).to_json %>

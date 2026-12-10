@@ -1,0 +1,53 @@
+<% content_for :title, @document.title %>
+<% waiting = @document.pending? || @document.applying? %>
+<% content_for :head do %>
+  <meta name="turbo-refresh-method" content="morph">
+  <meta name="turbo-refresh-scroll" content="preserve">
+  <% if waiting %>
+    <noscript><meta http-equiv="refresh" content="3"></noscript>
+  <% end %>
+<% end %>
+
+<div class="wh-page-head">
+  <div class="wh-page-head-text">
+    <h1 class="wh-title"><%= @document.title %></h1>
+    <p class="wh-page-meta">
+      <%= withheld_status_badge(@document.status) %>
+      <% if @pages.any? %>
+        <span><%= pluralize(@pages.size, "Page") %></span>
+      <% end %>
+      <span>Uploaded <%= time_tag @document.created_at, l(@document.created_at, format: :long) %></span>
+    </p>
+  </div>
+  <div class="wh-actions">
+    <%= link_to "Original PDF", document_original_path(@document), class: "wh-btn", target: "_blank", rel: "noopener", data: { turbo: false } %>
+    <%= render "delete", document: @document %>
+  </div>
+</div>
+
+<div class="wh-toasts" id="wh-review-notices" role="alert" data-turbo-permanent></div>
+
+<% if waiting %>
+  <div class="wh-card wh-state" data-controller="wh-refresh">
+    <span class="wh-spinner" aria-hidden="true"></span>
+    <div role="status">
+      <% if @document.pending? %>
+        <h2 class="wh-state-title">Preparing Pages</h2>
+        <p class="wh-state-text">Withheld is turning each page into an image and reading its words. The pages appear here when they are ready.</p>
+      <% else %>
+        <h2 class="wh-state-title">Applying Redactions</h2>
+        <p class="wh-state-text">Withheld is painting the accepted boxes into the pages and building the new PDF. The download appears here when it is done.</p>
+      <% end %>
+    </div>
+  </div>
+<% elsif @document.failed? %>
+  <div class="wh-callout wh-callout-danger" role="alert">
+    <p class="wh-callout-title">This PDF Could Not Be Prepared</p>
+    <% if @document.failure_message.present? %>
+      <p><%= @document.failure_message %></p>
+    <% end %>
+    <p>Nothing can be redacted in this document. Delete it and upload the PDF again, or try a different copy of the file.</p>
+  </div>
+<% else %>
+  <%= render "review", document: @document, pages: @pages %>
+<% end %>

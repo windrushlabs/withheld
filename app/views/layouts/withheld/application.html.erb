@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title><%= safe_join([ content_for(:title).presence, "Withheld" ].compact, " · ") %></title>
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <%= yield :head %>
+    <%= stylesheet_link_tag "withheld/application" %>
+    <%= tag.script raw(withheld_importmap_json), type: "importmap", nonce: content_security_policy_nonce %>
+    <%= tag.script src: asset_path("withheld/application.js"), type: "module", nonce: content_security_policy_nonce %>
+  </head>
+  <body>
+    <header class="wh-header">
+      <div class="wh-header-inner">
+        <%= link_to root_path, class: "wh-brand" do %>
+          <span class="wh-brand-mark" aria-hidden="true"></span>
+          <span>Withheld</span>
+        <% end %>
+        <nav class="wh-nav" aria-label="Primary Navigation">
+          <%= link_to "Documents", documents_path, class: "wh-nav-link", aria: { current: (current_page?(documents_path) || current_page?(root_path) ? "page" : nil) } %>
+        </nav>
+      </div>
+    </header>
+
+    <main class="wh-main <%= yield :main_class %>">
+      <%= render "withheld/shared/flashes" %>
+      <%= yield %>
+    </main>
+  </body>
+</html>

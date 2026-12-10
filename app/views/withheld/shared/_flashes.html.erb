@@ -1,0 +1,6 @@
+<div class="wh-flash-stack">
+  <% flash.each do |type, message| %>
+    <% next if message.blank? %>
+    <%= render "withheld/shared/flash", kind: (type.to_s == "alert" ? "alert" : "notice"), message: message %>
+  <% end %>
+</div>

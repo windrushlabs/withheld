@@ -1,0 +1,117 @@
+<% redactions = pages.flat_map(&:redactions) %>
+<% suggested_ids = redactions.select(&:suggested?).map(&:id) %>
+<% suggested = suggested_ids.size %>
+<% accepted = redactions.count(&:accepted?) %>
+<% rejected = redactions.count(&:rejected?) %>
+<% searchable = pages.any? { |page| page.words.any? } %>
+
+<% if document.redacted? %>
+  <div class="wh-callout wh-callout-success wh-callout-row">
+    <div>
+      <p class="wh-callout-title">Redacted PDF Ready</p>
+      <p><%= pluralize(accepted, "box") %> <%= accepted == 1 ? "is" : "are" %> painted into the pages. Open the file and check every page before you share it.</p>
+    </div>
+    <%= link_to "Download Redacted PDF", document_redacted_pdf_path(document), class: "wh-btn wh-btn-primary", data: { turbo: false } %>
+  </div>
+<% elsif document.failure_message.present? %>
+  <div class="wh-callout wh-callout-danger" role="alert">
+    <p class="wh-callout-title">The Redactions Were Not Applied</p>
+    <p><%= document.failure_message %></p>
+    <p>No redacted PDF was made. Check the boxes below, then apply again.</p>
+  </div>
+<% end %>
+
+<%= tag.div class: "wh-review", data: {
+      controller: "wh-review",
+      wh_review_redactions_url_value: document_redactions_path(document),
+      wh_review_status_value: document.status,
+      action: "keydown@document->wh-review#shortcut turbo:render@document->wh-review#rendered submit->wh-review#holdWhileSaving turbo:submit-start->wh-review#submitted turbo:fetch-request-error->wh-review#requestFailed resize@window->wh-review#reposition"
+    } do %>
+  <div class="wh-card wh-tools">
+    <% if searchable %>
+      <%= form_with url: document_redactions_path(document), method: :post, class: "wh-find", id: dom_id(document, :find), data: { turbo_permanent: true } do |form| %>
+        <%= form.label :text, "Text to Redact", class: "wh-label" %>
+        <div class="wh-find-row">
+          <%= form.search_field :text, required: true, class: "wh-input", autocomplete: "off", placeholder: "A name, number, or phrase", aria: { describedby: "wh-find-hint" } %>
+          <%= form.submit "Find and Redact", class: "wh-btn" %>
+        </div>
+        <p class="wh-hint" id="wh-find-hint">Suggests a box over every place the text appears, on every page. You decide on each one.</p>
+      <% end %>
+    <% else %>
+      <div class="wh-tools-note">
+        <p class="wh-callout-title">No Text Was Found in This Document</p>
+        <p class="wh-hint">The pages look like scans or images, so there are no words to search or match. Read each page and draw a box over anything that should be hidden.</p>
+      </div>
+    <% end %>
+
+    <% if suggested.positive? %>
+      <div class="wh-bulk" role="group" aria-labelledby="wh-bulk-label">
+        <p class="wh-label" id="wh-bulk-label">All <%= pluralize(suggested, "Suggestion") %></p>
+        <div class="wh-bulk-actions">
+          <%= button_to "Accept All", document_suggestions_path(document), method: :patch, params: { ids: suggested_ids }, class: "wh-btn" %>
+          <%= button_to "Reject All", document_suggestions_path(document), method: :delete, params: { ids: suggested_ids }, class: "wh-btn" %>
+        </div>
+      </div>
+    <% end %>
+
+    <details class="wh-shortcuts">
+      <summary>Keyboard Shortcuts</summary>
+      <dl class="wh-shortcut-list">
+        <div><dt><kbd class="wh-kbd">J</kbd></dt><dd>Next Suggestion</dd></div>
+        <div><dt><kbd class="wh-kbd">K</kbd></dt><dd>Previous Suggestion</dd></div>
+        <div><dt><kbd class="wh-kbd">A</kbd></dt><dd>Accept the Selected Box</dd></div>
+        <div><dt><kbd class="wh-kbd">R</kbd></dt><dd>Reject the Selected Box</dd></div>
+        <div><dt><kbd class="wh-kbd" data-wh-review-target="key" data-apple="⌫">Delete</kbd></dt><dd>Remove the Selected Box</dd></div>
+        <div><dt><kbd class="wh-kbd">D</kbd></dt><dd>Draw a Box</dd></div>
+        <div><dt><kbd class="wh-kbd">P</kbd></dt><dd>Preview the Result</dd></div>
+        <div><dt><kbd class="wh-kbd">Arrow Keys</kbd></dt><dd>Move the Focused Box</dd></div>
+        <div><dt><kbd class="wh-kbd" data-wh-review-target="key" data-apple="⇧ Arrow Keys">Shift+Arrow Keys</kbd></dt><dd>Resize the Focused Box</dd></div>
+        <div><dt><kbd class="wh-kbd">Esc</kbd></dt><dd>Clear the Selection</dd></div>
+      </dl>
+    </details>
+  </div>
+
+  <%= render pages, document: document %>
+
+  <div class="wh-dock">
+    <div class="wh-bar" role="region" aria-label="Review Progress">
+      <div class="wh-progress">
+        <p class="wh-progress-counts" role="status">
+          <span class="wh-count <%= "wh-count-review" if suggested.positive? %>"><strong><%= suggested %></strong> to Review</span>
+          <span class="wh-count"><strong><%= accepted %></strong> Accepted</span>
+          <span class="wh-count"><strong><%= rejected %></strong> Rejected</span>
+        </p>
+        <p class="wh-progress-hint wh-hint-apply" id="wh-apply-hint"><%= withheld_apply_hint(document, suggested:, accepted:) %></p>
+        <p class="wh-progress-hint wh-hint-draw">Drag on a page to draw a box. It is added as an accepted redaction.</p>
+        <p class="wh-progress-hint wh-hint-preview">Accepted boxes are shown solid, as they will be painted in. Suggestions and rejected boxes are hidden.</p>
+      </div>
+      <div class="wh-bar-controls">
+        <div class="wh-bar-group">
+          <%= tag.button type: "button", class: "wh-btn wh-btn-icon", disabled: suggested.zero?, title: "Previous Suggestion", aria: { label: "Previous Suggestion", keyshortcuts: "K" }, data: { action: "wh-review#previous" } do %>
+            <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.5 10 8 5.5l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <kbd class="wh-kbd" aria-hidden="true">K</kbd>
+          <% end %>
+          <%= tag.button type: "button", class: "wh-btn wh-btn-icon", disabled: suggested.zero?, title: "Next Suggestion", aria: { label: "Next Suggestion", keyshortcuts: "J" }, data: { action: "wh-review#next" } do %>
+            <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.5 6 8 10.5 12.5 6" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <kbd class="wh-kbd" aria-hidden="true">J</kbd>
+          <% end %>
+        </div>
+        <div class="wh-bar-group">
+          <button type="button" class="wh-btn wh-btn-toggle" aria-pressed="false" aria-keyshortcuts="D" data-wh-review-target="drawButton" data-action="wh-review#toggleDraw">Draw Box <kbd class="wh-kbd" aria-hidden="true">D</kbd></button>
+          <button type="button" class="wh-btn wh-btn-toggle" aria-pressed="false" aria-keyshortcuts="P" data-wh-review-target="previewButton" data-action="wh-review#togglePreview">Preview <kbd class="wh-kbd" aria-hidden="true">P</kbd></button>
+        </div>
+        <% if document.redacted? %>
+          <%= link_to "Download", document_redacted_pdf_path(document), class: "wh-btn wh-btn-primary", aria: { label: "Download Redacted PDF", describedby: "wh-apply-hint" }, data: { turbo: false } %>
+        <% else %>
+          <%= button_to document_redacted_pdf_path(document), disabled: !document.appliable?, class: "wh-btn wh-btn-primary", aria: { describedby: "wh-apply-hint" } do %>
+            <span>Apply<span class="wh-narrow-hidden"> Redactions</span></span>
+          <% end %>
+        <% end %>
+      </div>
+    </div>
+  </div>
+
+  <template data-wh-review-target="noticeTemplate">
+    <%= render "withheld/shared/flash", kind: "alert", message: "" %>
+  </template>
+<% end %>

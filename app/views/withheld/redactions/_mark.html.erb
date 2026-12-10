@@ -1,0 +1,17 @@
+<%= tag.div class: "wh-mark wh-mark-#{redaction.status}", id: dom_id(redaction, :mark), data: {
+      wh_review_target: "mark", id: redaction.id, status: redaction.status,
+      x: redaction.x, y: redaction.y, width: redaction.width, height: redaction.height,
+      url: document_redaction_path(document, redaction)
+    } do %>
+  <button type="button" class="wh-box" aria-label="<%= withheld_redaction_label(redaction) %>" aria-pressed="false" data-action="click->wh-review#selectFromPage keydown->wh-review#nudge blur->wh-review#flushNudge"></button>
+  <% %w[ nw ne sw se ].each do |corner| %>
+    <span class="wh-handle wh-handle-<%= corner %>" data-corner="<%= corner %>" aria-hidden="true"></span>
+  <% end %>
+  <div class="wh-popover" hidden>
+    <p class="wh-popover-summary">
+      <%= withheld_status_badge(redaction.status) %>
+      <span><%= [ redaction.category, redaction.reason ].compact_blank.join(" · ").presence || redaction.text.presence&.then { |text| "“#{text}”" } || "No readable text under this box" %></span>
+    </p>
+    <%= render "withheld/redactions/actions", document: document, redaction: redaction, shortcuts: true %>
+  </div>
+<% end %>

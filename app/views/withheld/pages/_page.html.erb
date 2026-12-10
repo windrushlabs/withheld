@@ -1,0 +1,35 @@
+<% redactions = page.redactions.sort_by { |redaction| [ redaction.y, redaction.x ] } %>
+<% undecided = redactions.count(&:suggested?) %>
+<section class="wh-page" id="<%= dom_id(page) %>" aria-labelledby="<%= dom_id(page, :heading) %>">
+  <div class="wh-page-bar">
+    <h2 class="wh-page-title" id="<%= dom_id(page, :heading) %>">Page <%= page.number %></h2>
+    <p class="wh-page-counts">
+      <span><%= pluralize(redactions.size, "Redaction") %></span>
+      <% if undecided.positive? %>
+        <span class="wh-text-review"><%= undecided %> to Review</span>
+      <% end %>
+    </p>
+    <button type="button" class="wh-btn wh-btn-sm" title="Adds a box to the middle of this page" data-page="<%= page.number %>" data-action="wh-review#addBox">Add Box</button>
+  </div>
+
+  <div class="wh-page-body">
+    <div class="wh-sheet" data-page="<%= page.number %>" data-action="pointerdown->wh-review#pointerDown pointermove->wh-review#pointerMove pointerup->wh-review#pointerUp pointercancel->wh-review#pointerCancel click->wh-review#sheetClick dragstart->wh-review#preventDrag">
+      <%= tag.img src: document_page_path(document, page.number), width: page.width.round, height: page.height.round, alt: "Page #{page.number} of #{document.title}", class: "wh-sheet-image", draggable: false, loading: ("lazy" if page.number > 1) %>
+      <%= render partial: "withheld/redactions/mark", collection: redactions, as: :redaction, locals: { document: document } %>
+      <div class="wh-draft" data-wh-review-target="draft" hidden></div>
+    </div>
+
+    <div class="wh-entries">
+      <% if page.words.empty? %>
+        <p class="wh-entries-note">No text was found on this page, so nothing here can be matched by search. Read it and draw a box over anything that should be hidden.</p>
+      <% end %>
+      <% if redactions.any? %>
+        <ul class="wh-entry-list" aria-label="Redactions on Page <%= page.number %>">
+          <%= render partial: "withheld/redactions/redaction", collection: redactions, as: :redaction, locals: { document: document } %>
+        </ul>
+      <% else %>
+        <p class="wh-entries-empty">No redactions on this page yet.</p>
+      <% end %>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,36 @@
+<% content_for :title, "Upload PDF" %>
+<% content_for :main_class, "wh-main-narrow" %>
+
+<div class="wh-page-head">
+  <h1 class="wh-title">Upload PDF</h1>
+</div>
+
+<%= form_with model: @document, class: "wh-card wh-form" do |form| %>
+  <% if @document.errors.any? %>
+    <div class="wh-callout wh-callout-danger" role="alert">
+      <p class="wh-callout-title">The Document Was Not Uploaded</p>
+      <ul>
+        <% @document.errors.each do |error| %>
+          <li><%= error.attribute == :original ? "The upload #{error.message}" : error.full_message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="wh-field">
+    <%= form.label :original, "PDF", class: "wh-label" %>
+    <%= form.file_field :original, accept: "application/pdf", required: true, class: "wh-file", aria: { describedby: "original-hint" } %>
+    <p class="wh-hint" id="original-hint">Your file is kept as uploaded. Redactions go into a separate copy.</p>
+  </div>
+
+  <div class="wh-field">
+    <%= form.label :title, class: "wh-label" %>
+    <%= form.text_field :title, class: "wh-input", autocomplete: "off", aria: { describedby: "title-hint" } %>
+    <p class="wh-hint" id="title-hint">Leave blank to use the file name.</p>
+  </div>
+
+  <div class="wh-form-actions">
+    <%= link_to "Cancel", documents_path, class: "wh-btn" %>
+    <%= form.submit "Upload PDF", class: "wh-btn wh-btn-primary" %>
+  </div>
+<% end %>

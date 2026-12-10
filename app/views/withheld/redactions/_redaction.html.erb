@@ -1,0 +1,20 @@
+<li class="wh-entry wh-entry-<%= redaction.status %>" id="<%= dom_id(redaction) %>" data-wh-review-target="entry" data-id="<%= redaction.id %>">
+  <button type="button" class="wh-entry-select" aria-current="false" data-action="wh-review#selectFromList">
+    <span class="wh-entry-top">
+      <%= withheld_status_badge(redaction.status) %>
+      <% if redaction.category.present? %>
+        <span class="wh-entry-category"><%= redaction.category %></span>
+      <% end %>
+    </span>
+    <% if redaction.text.present? %>
+      <span class="wh-entry-text">“<%= redaction.text %>”</span>
+    <% else %>
+      <span class="wh-entry-text wh-entry-text-none">No readable text under this box</span>
+    <% end %>
+    <% if redaction.reason.present? %>
+      <span class="wh-entry-reason"><%= redaction.reason %></span>
+    <% end %>
+    <span class="wh-entry-source">Source: <%= redaction.source.titleize %></span>
+  </button>
+  <%= render "withheld/redactions/actions", document: document, redaction: redaction, shortcuts: false %>
+</li>

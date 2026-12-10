@@ -1,0 +1,13 @@
+<div id="<%= dom_id(document, :delete) %>" data-controller="wh-dialog" data-turbo-permanent>
+  <button type="button" class="wh-btn wh-btn-danger-quiet" data-action="wh-dialog#open">Delete Document</button>
+  <dialog class="wh-dialog" aria-labelledby="<%= dom_id(document, :delete_title) %>" data-wh-dialog-target="dialog" data-action="click->wh-dialog#backdropClose">
+    <div class="wh-dialog-body">
+      <h2 class="wh-dialog-title" id="<%= dom_id(document, :delete_title) %>">Delete This Document?</h2>
+      <p>“<%= document.title %>” will be deleted along with its page images, its redactions, and any redacted PDF. This cannot be undone.</p>
+    </div>
+    <div class="wh-dialog-foot">
+      <button type="button" class="wh-btn" data-action="wh-dialog#close">Cancel</button>
+      <%= button_to "Delete Document", document, method: :delete, class: "wh-btn wh-btn-danger" %>
+    </div>
+  </dialog>
+</div>

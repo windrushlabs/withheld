@@ -1,0 +1,45 @@
+<% content_for :title, "Documents" %>
+
+<div class="wh-page-head">
+  <h1 class="wh-title">Documents</h1>
+  <%= link_to "Upload PDF", new_document_path, class: "wh-btn wh-btn-primary" %>
+</div>
+
+<% if @documents.any? %>
+  <div class="wh-card wh-card-flush">
+    <table class="wh-table">
+      <thead>
+        <tr>
+          <th scope="col">Document</th>
+          <th scope="col">Status</th>
+          <th scope="col" class="wh-number">Pages</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @documents.each do |document| %>
+          <tr id="<%= dom_id(document) %>">
+            <td>
+              <%= link_to document.title, document, class: "wh-table-title" %>
+              <span class="wh-table-meta">Uploaded <%= time_tag document.created_at, l(document.created_at, format: :long) %></span>
+            </td>
+            <td><%= withheld_status_badge(document.status) %></td>
+            <td class="wh-number">
+              <% if @page_counts[document.id] %>
+                <%= @page_counts[document.id] %>
+              <% else %>
+                <span aria-label="Not counted yet">&ndash;</span>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% else %>
+  <div class="wh-card wh-empty">
+    <div class="wh-empty-art" aria-hidden="true"><span></span><span></span><span></span></div>
+    <h2 class="wh-empty-title">No Documents Yet</h2>
+    <p class="wh-empty-text">Upload a PDF to check suggested redactions on each page, draw your own, and produce a copy with the boxes painted in.</p>
+    <%= link_to "Upload PDF", new_document_path, class: "wh-btn wh-btn-primary" %>
+  </div>
+<% end %>

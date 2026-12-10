@@ -1,0 +1,7 @@
+settlement_original: <%= ActiveStorage::FixtureSet.blob filename: "settlement.pdf", service_name: "test" %>
+intake_original: <%= ActiveStorage::FixtureSet.blob filename: "settlement.pdf", service_name: "test" %>
+lease_original: <%= ActiveStorage::FixtureSet.blob filename: "settlement.pdf", service_name: "test" %>
+lease_redacted: <%= ActiveStorage::FixtureSet.blob filename: "settlement.pdf", service_name: "test" %>
+settlement_first_image: <%= ActiveStorage::FixtureSet.blob filename: "page.png", service_name: "test" %>
+settlement_second_image: <%= ActiveStorage::FixtureSet.blob filename: "page.png", service_name: "test" %>
+lease_first_image: <%= ActiveStorage::FixtureSet.blob filename: "page.png", service_name: "test" %>

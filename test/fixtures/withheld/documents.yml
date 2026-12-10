@@ -1,0 +1,11 @@
+settlement:
+  title: Confidential Settlement Agreement for Acme Conglomerated Enterprises
+  status: ready
+
+intake:
+  title: Intake Form
+  status: pending
+
+lease:
+  title: Larkspur Canyon Lease
+  status: redacted

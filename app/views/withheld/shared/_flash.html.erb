@@ -1,0 +1,4 @@
+<div class="wh-flash wh-flash-<%= kind %>" id="wh-flash-<%= SecureRandom.hex(4) %>" role="<%= kind == "alert" ? "alert" : "status" %>" data-controller="wh-flash" data-turbo-permanent data-turbo-temporary>
+  <span class="wh-flash-message"><%= message %></span>
+  <button type="button" class="wh-flash-close" aria-label="Dismiss" data-action="wh-flash#dismiss">&times;</button>
+</div>

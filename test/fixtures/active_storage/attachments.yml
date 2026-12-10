@@ -1,0 +1,34 @@
+settlement_original:
+  name: original
+  record: settlement (Withheld::Document)
+  blob: settlement_original
+
+intake_original:
+  name: original
+  record: intake (Withheld::Document)
+  blob: intake_original
+
+lease_original:
+  name: original
+  record: lease (Withheld::Document)
+  blob: lease_original
+
+lease_redacted:
+  name: redacted
+  record: lease (Withheld::Document)
+  blob: lease_redacted
+
+settlement_first_image:
+  name: image
+  record: settlement_first (Withheld::Page)
+  blob: settlement_first_image
+
+settlement_second_image:
+  name: image
+  record: settlement_second (Withheld::Page)
+  blob: settlement_second_image
+
+lease_first_image:
+  name: image
+  record: lease_first (Withheld::Page)
+  blob: lease_first_image

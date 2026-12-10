@@ -1,0 +1,17 @@
+<% path = document_redaction_path(document, redaction) %>
+<% form = { data: { decision: redaction.id } } %>
+<div class="wh-decisions">
+  <% unless redaction.accepted? %>
+    <%= button_to path, method: :patch, params: { redaction: { status: "accepted" } }, form: form, class: "wh-btn wh-btn-sm wh-btn-accept", data: { shortcut: ("accept" if shortcuts) }, aria: { keyshortcuts: ("A" if shortcuts) } do %>
+      Accept<% if shortcuts %> <kbd class="wh-kbd" aria-hidden="true">A</kbd><% end %>
+    <% end %>
+  <% end %>
+  <% unless redaction.rejected? %>
+    <%= button_to path, method: :patch, params: { redaction: { status: "rejected" } }, form: form, class: "wh-btn wh-btn-sm", data: { shortcut: ("reject" if shortcuts) }, aria: { keyshortcuts: ("R" if shortcuts) } do %>
+      Reject<% if shortcuts %> <kbd class="wh-kbd" aria-hidden="true">R</kbd><% end %>
+    <% end %>
+  <% end %>
+  <%= button_to path, method: :delete, form: form, class: "wh-btn wh-btn-sm wh-btn-quiet", data: { shortcut: ("remove" if shortcuts) }, aria: { keyshortcuts: ("Delete Backspace" if shortcuts) } do %>
+    Remove<% if shortcuts %> <kbd class="wh-kbd" aria-hidden="true" data-wh-review-target="key" data-apple="⌫">Delete</kbd><% end %>
+  <% end %>
+</div>
