@@ -98,6 +98,22 @@ module Withheld
       assert_not document.redacted.attached?
     end
 
+    test "apply! removes the redacted copy when the document is deleted while it worked" do
+      document = Document.create!(original: { io: file_fixture("settlement.pdf").open, filename: "renewal.pdf" }, status: "applying")
+      pdf = mock("redacted pdf")
+      RedactedPdf.expects(:new).returns(pdf)
+      pdf.expects(:write).with do |path|
+        Document.find(document.id).destroy!
+        File.binwrite(path, "%PDF-1.7 orphan")
+      end
+
+      perform_enqueued_jobs(only: ActiveStorage::PurgeJob) do
+        assert_raises(ActiveRecord::RecordNotFound) { document.apply! }
+      end
+
+      assert_empty ActiveStorage::Blob.unattached
+    end
+
     test "destroying a redacted document removes it and its redactions" do
       assert_difference [ "Document.count", "Redaction.count" ], -1 do
         withheld_documents(:lease).destroy!
@@ -179,13 +195,40 @@ module Withheld
       document = withheld_documents(:intake)
       expect_poppler
       Tesseract.expects(:available?).returns(true)
+      expect_run("pdfimages", "-list", anything, output: image_list)
       expect_run("pdftoppm", "-cropbox", "-r", "300", "-f", "2", "-l", "2", anything, output: ppm(300, 600))
       Tesseract.any_instance.expects(:words).with(instance_of(PageImage), dpi: 300)
         .returns([ { text: "Scanned", line: 0, x: 0.1, y: 0.2, width: 0.3, height: 0.05 } ])
 
       document.extract!
 
-      assert_equal [ { "text" => "Scanned", "line" => 0, "x" => 0.1, "y" => 0.2, "width" => 0.3, "height" => 0.05 } ], document.pages.second.words
+      assert_equal [ { "text" => "Scanned", "line" => 0, "x" => 0.1, "y" => 0.2, "width" => 0.3, "height" => 0.05, "scanned" => true, "repeated" => false } ], document.pages.second.words
+    end
+
+    test "extract! adds the words Tesseract reads on a page with an image to its text layer" do
+      document = withheld_documents(:intake)
+      expect_poppler
+      Tesseract.expects(:available?).returns(true)
+      expect_run("pdfimages", "-list", anything, output: image_list(1))
+      expect_run("pdftoppm", "-cropbox", "-r", "300", "-f", "1", "-l", "1", anything, output: ppm(300, 600))
+      expect_run("pdftoppm", "-cropbox", "-r", "300", "-f", "2", "-l", "2", anything, output: ppm(300, 600))
+      Tesseract.any_instance.stubs(:words).returns([ { text: "Whitfield", line: 0, x: 0.1, y: 0.6, width: 0.3, height: 0.05 } ])
+
+      document.extract!
+
+      assert_equal [ [ "Hallström", 0 ], [ "Whitfield", 1 ] ], document.pages.first.words.map { |word| word.values_at("text", "line") }
+    end
+
+    test "extract! removes the page images it uploaded when the document is deleted while it worked" do
+      document = Document.create!(original: { io: file_fixture("settlement.pdf").open, filename: "renewal.pdf" })
+      expect_poppler
+      Tesseract.expects(:available?).with { Document.find(document.id).destroy! }.returns(false)
+
+      perform_enqueued_jobs(only: ActiveStorage::PurgeJob) do
+        assert_raises(ActiveRecord::RecordNotFound) { document.extract! }
+      end
+
+      assert_empty ActiveStorage::Blob.unattached
     end
 
     test "extract! marks the document failed when Poppler fails" do
@@ -264,6 +307,10 @@ module Withheld
 
     def expect_run(*command, output:)
       Open3.expects(:capture3).with(*command, binmode: true).returns([ output.b, "", stub(success?: true) ])
+    end
+
+    def image_list(*pages)
+      ([ "page   num  type   width height", "-" * 31 ] + pages.map { |page| "   #{page}     0 image    1700  2200" }).join("\n")
     end
 
     def ppm(width, height)

@@ -15,7 +15,7 @@ It ships with a plain, self-contained review UI (no host bundler config required
 
 - Ruby `>= 3.3.0`
 - Rails `~> 8.1` with Active Storage and Active Job
-- [Poppler](https://poppler.freedesktop.org) command-line tools `pdftoppm`, `pdftotext`, and `pdfinfo` (required)
+- [Poppler](https://poppler.freedesktop.org) command-line tools `pdftoppm`, `pdftotext`, `pdfinfo`, and `pdfimages` (required)
 - [Tesseract](https://github.com/tesseract-ocr/tesseract) (optional): adds a searchable text layer to redacted PDFs and reads text from scanned pages
 
 ## Installation
@@ -65,7 +65,7 @@ If your application sets a Content Security Policy, the review UI needs its nonc
 ## Workflow
 
 1. **Upload** a PDF in the UI or through the API.
-2. **Prepare:** Withheld renders a preview of each page and reads its words, with Tesseract for pages that have no text layer.
+2. **Prepare:** Withheld renders a preview of each page and reads its words, with Tesseract for pages that have no text layer or contain images.
 3. **Suggest:** an agent (through the API) or a person (with Find and Redact) marks text or areas to remove. Every mark starts as a suggestion, except areas a person adds in the UI.
 4. **Review:** a person accepts or rejects each suggestion and removes or adds boxes.
 5. **Apply:** once every suggestion is resolved and at least one redaction is accepted, a person applies the redactions.
@@ -126,10 +126,10 @@ The response lists the suggestions it created under `redactions` and any text it
 ## Limitations
 
 - Pages become images, so redacted files are larger than the original, and their text is only selectable when Tesseract adds an OCR layer.
-- OCR text is approximate.
+- OCR text is approximate. On a scanned form, a number typed one digit per box is often misread, so search can miss it.
 - Each change in the review screen reloads the whole document, so review slows down on long documents. At 100 pages, accepting, rejecting, or moving a box takes about a second.
 - The size of a box can hint at the length of what it hides.
-- Suggestions can miss things. Review every page before sharing a redacted file.
+- Suggestions can miss things. Text inside scans and images is read only when Tesseract is installed, and a phrase that runs from one page to the next is not matched. Review every page before sharing a redacted file.
 - MySQL is untested.
 
 ## Notice

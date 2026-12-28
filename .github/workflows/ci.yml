@@ -42,7 +42,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        ruby: [ "3.3", "3.4", "4.0.10" ]
+        ruby: [ "3.3", "3.4", "4.0.10", "4.1" ]
     steps:
       - name: Checkout code
         uses: actions/checkout@v7

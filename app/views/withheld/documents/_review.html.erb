@@ -35,7 +35,7 @@
           <%= form.search_field :text, required: true, class: "wh-input", autocomplete: "off", placeholder: "A name, number, or phrase", aria: { describedby: "wh-find-hint" } %>
           <%= form.submit "Find and Redact", class: "wh-btn" %>
         </div>
-        <p class="wh-hint" id="wh-find-hint">Suggests a box over every place the text appears, on every page. You decide on each one.</p>
+        <p class="wh-hint" id="wh-find-hint">Suggests a box over each match it finds, on every page. It can miss text, especially in scans, so check every page yourself.</p>
       <% end %>
     <% else %>
       <div class="wh-tools-note">

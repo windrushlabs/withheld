@@ -28,6 +28,10 @@ module Withheld
       end
     end
 
+    def pages_with_images
+      run("pdfimages", "-list", @path).lines.drop(2).map(&:to_i).uniq
+    end
+
     private
 
     def run(*command)

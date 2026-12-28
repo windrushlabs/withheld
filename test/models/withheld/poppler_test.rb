@@ -78,6 +78,18 @@ module Withheld
       ], @poppler.words
     end
 
+    test "pages_with_images lists each page that draws an image once" do
+      expect_run("pdfimages", "-list", "/documents/settlement.pdf", output: <<~LIST)
+        page   num  type   width height color comp bpc  enc interp  object ID x-ppi y-ppi size ratio
+        --------------------------------------------------------------------------------------------
+           2     0 image    1700  2200  gray    1   8  jpeg   no        12  0   200   200  193K 5.3%
+           2     1 smask     400   120  gray    1   8  image  no        13  0   300   300 4096B 8.5%
+          11     2 image    1700  2200  gray    1   8  jpeg   no        31  0   200   200  201K 5.5%
+      LIST
+
+      assert_equal [ 2, 11 ], @poppler.pages_with_images
+    end
+
     test "a failing command raises with the command name and its error output" do
       expect_run("pdfinfo", "/documents/settlement.pdf", output: "", error: "Syntax Error: Couldn't find trailer dictionary\n", success: false)
 

@@ -16,5 +16,9 @@ module Withheld
         ]
       end
     end
+
+    initializer "withheld.filter_parameters" do |app|
+      app.config.filter_parameters |= [ /\Atext\z/, "redactions.reason" ]
+    end
   end
 end

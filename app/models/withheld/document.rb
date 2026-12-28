@@ -27,10 +27,11 @@ module Withheld
           update!(status: "ready")
         end
       end
-      prepared.each { |attributes| attributes[:image].purge_later } unless published
     rescue => error
       with_lock { update!(status: "failed", failure_message: failure_message_for(error)) if pending? }
       raise unless error.is_a?(Error)
+    ensure
+      prepared&.each { |attributes| attributes[:image].purge_later } unless published
     end
 
     def includes_text?(text)
@@ -81,10 +82,11 @@ module Withheld
           update!(status: "redacted")
         end
       end
-      blob.purge_later unless published
     rescue => error
       with_lock { update!(status: "ready", failure_message: failure_message_for(error)) if applying? && accepted_rects == rects }
       raise unless error.is_a?(Error)
+    ensure
+      blob&.purge_later unless published
     end
 
     def editable?
@@ -116,13 +118,17 @@ module Withheld
         rendered = original.open do |file|
           source = Poppler.new(file.path)
           layout = source.words
+          ocr = Tesseract.available?
+          pages_with_images = ocr ? source.pages_with_images : []
 
           source.page_count.times.map do |index|
             image = source.render_page(index + 1, dpi: PREVIEW_DPI)
             width = image.width * 72.0 / PREVIEW_DPI
             height = image.height * 72.0 / PREVIEW_DPI
             words = Page.normalize_words(layout[index] || [], width:, height:)
-            words = Tesseract.new.words(source.render_page(index + 1, dpi: OCR_DPI), dpi: OCR_DPI) if words.empty? && Tesseract.available?
+            if ocr && (words.empty? || pages_with_images.include?(index + 1))
+              words = Page.merge_words(words, Tesseract.new.words(source.render_page(index + 1, dpi: OCR_DPI), dpi: OCR_DPI))
+            end
 
             path = File.join(directory, "page-#{index + 1}.png")
             File.binwrite(path, image.to_png)

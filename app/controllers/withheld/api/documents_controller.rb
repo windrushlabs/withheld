@@ -19,7 +19,7 @@ module Withheld
           title: document.title,
           status: document.status,
           failure_message: document.failure_message,
-          pages: document.pages.map { |page| { number: page.number, width: page.width, height: page.height, text: page.text, words: page.words } },
+          pages: document.pages.map { |page| { number: page.number, width: page.width, height: page.height, text: page.text, words: page.unique_words } },
           redactions: document.redactions.includes(:page).map { |redaction| redaction_json(redaction) }
         }
       end
